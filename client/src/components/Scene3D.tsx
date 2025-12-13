@@ -37,10 +37,11 @@ function Particles(props: any) {
       <Points ref={ref} positions={sphere} stride={3} frustumCulled={false} {...props}>
         <PointMaterial
           transparent
-          color="#6366F1"
+          color="#F97316" /* Orange-500 */
           size={0.005}
           sizeAttenuation={true}
           depthWrite={false}
+          blending={THREE.AdditiveBlending}
         />
       </Points>
     </group>
@@ -66,9 +67,11 @@ function FloatingShape({ position, color }: { position: [number, number, number]
         <icosahedronGeometry args={[0.5, 0]} />
         <meshStandardMaterial 
           color={color} 
-          roughness={0.1} 
-          metalness={0.8} 
+          roughness={0.2} 
+          metalness={1} 
           wireframe
+          emissive={color}
+          emissiveIntensity={0.5}
         />
       </mesh>
     </Float>
@@ -77,25 +80,27 @@ function FloatingShape({ position, color }: { position: [number, number, number]
 
 export default function Scene3D() {
   return (
-    <div className="absolute inset-0 -z-10">
+    <div className="absolute inset-0 -z-10 bg-black">
       <Canvas camera={{ position: [0, 0, 3] }}>
-        <color attach="background" args={['#0F172A']} />
-        <ambientLight intensity={0.5} />
-        <pointLight position={[10, 10, 10]} intensity={1} color="#EC4899" />
-        <pointLight position={[-10, -10, -10]} intensity={1} color="#6366F1" />
+        <color attach="background" args={['#000000']} />
+        <ambientLight intensity={0.2} />
+        <pointLight position={[10, 10, 10]} intensity={2} color="#F97316" distance={20} />
+        <pointLight position={[-10, -10, -10]} intensity={1} color="#EF4444" distance={20} />
         
         <Particles />
         <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
         
-        <FloatingShape position={[1.5, 0.5, 0]} color="#06B6D4" />
-        <FloatingShape position={[-1.5, -0.5, 0]} color="#EC4899" />
-        <FloatingShape position={[0, -1.2, 0.5]} color="#8B5CF6" />
+        <FloatingShape position={[1.5, 0.5, 0]} color="#F97316" /> {/* Orange */}
+        <FloatingShape position={[-1.5, -0.5, 0]} color="#EF4444" /> {/* Red */}
+        <FloatingShape position={[0, -1.2, 0.5]} color="#F59E0B" /> {/* Amber */}
 
         <Environment preset="city" />
       </Canvas>
       
-      {/* Overlay gradient for better text readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-900/50 to-slate-900 pointer-events-none" />
+      {/* Heavy vignette for focus */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_0%,_#000000_100%)] pointer-events-none opacity-80" />
+      {/* Scanline effect */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-2 bg-[length:100%_2px,3px_100%] pointer-events-none" />
     </div>
   );
 }
