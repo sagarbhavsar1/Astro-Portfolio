@@ -1,17 +1,21 @@
-import { useRef, useMemo, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useRef, useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { useScroll, Stars, useTexture, Text } from '@react-three/drei';
 import * as THREE from 'three';
 
 // Import textures
-import earthTexture from '@assets/generated_images/seamless_earth_texture_map.png';
-import sunTexture from '@assets/generated_images/seamless_sun_surface_texture.png';
-import marsTexture from '@assets/generated_images/seamless_mars_texture_map.png';
-import jupiterTexture from '@assets/generated_images/seamless_jupiter_texture_map.png';
+const earthTexture = '/assets/seamless_earth_texture_map.png';
+const sunTexture = '/assets/seamless_sun_surface_texture.png';
+const marsTexture = '/assets/seamless_mars_texture_map.png';
+const jupiterTexture = '/assets/seamless_jupiter_texture_map.png';
+
+console.log('Texture Paths:', { earthTexture, sunTexture, marsTexture, jupiterTexture });
 
 // Planet Component
 function Planet({ position, textureUrl, size, rotationSpeed = 0.002, glowColor, label }: any) {
   const meshRef = useRef<THREE.Mesh>(null!);
+  
+  // Use useTexture. It suspends if loading.
   const texture = useTexture(textureUrl);
   
   // Handle potentially different texture return types
@@ -55,7 +59,7 @@ function Planet({ position, textureUrl, size, rotationSpeed = 0.002, glowColor, 
           color="white"
           anchorX="center"
           anchorY="middle"
-          font="https://fonts.gstatic.com/s/spacegrotesk/v13/V8mQoQDjQSkFtoMM3T6r8E7mF71Q-gOoraIAEj49.woff"
+          // Using a standard font to avoid loading issues with google fonts if that's the blocker
         >
           {label}
         </Text>
@@ -97,7 +101,6 @@ function ProceduralPlanet({ position, size, color, rotationSpeed = 0.002, ring, 
           color="white"
           anchorX="center"
           anchorY="middle"
-          font="https://fonts.gstatic.com/s/spacegrotesk/v13/V8mQoQDjQSkFtoMM3T6r8E7mF71Q-gOoraIAEj49.woff"
         >
           {label}
         </Text>
