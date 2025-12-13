@@ -1,16 +1,26 @@
-import { useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { ScrollControls, Scroll, useScroll } from '@react-three/drei';
+import { useRef, useMemo, useState, Suspense } from 'react';
+import { useFrame, useThree, Canvas } from '@react-three/fiber';
+import { ScrollControls, Scroll, useScroll, Preload } from '@react-three/drei';
 import SolarSystemScene from '@/components/SolarSystemScene';
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ExternalLink, Github, Linkedin, Mail, ChevronDown, Database, Brain, BarChart3, Code2, Rocket, Star, Users, Award, BookOpen, Send } from 'lucide-react';
+import { ExternalLink, Github, Linkedin, Mail, ChevronDown, Database, Brain, BarChart3, Code2, Rocket, Star, Users, Award, BookOpen, Send, Box, PenTool } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 
-// Reusing generated images for textures in the scene component
+function Loader() {
+  return (
+    <div className="flex items-center justify-center h-screen w-screen bg-black text-white">
+      <div className="flex flex-col items-center gap-4">
+        <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+        <p className="font-mono text-blue-400">Loading Planetary Systems...</p>
+      </div>
+    </div>
+  );
+}
+
 // Content Sections mapping to the planets
 
 function Section({ children, className }: { children: React.ReactNode, className?: string }) {
@@ -202,10 +212,6 @@ function MainContent() {
   );
 }
 
-// Icon fallbacks
-const Box = ({ className }: { className?: string }) => <div className={className} />;
-const PenTool = ({ className }: { className?: string }) => <div className={className} />;
-
 export default function Home() {
   return (
     <div className="h-screen w-full bg-black">
@@ -227,12 +233,16 @@ export default function Home() {
         </div>
       </nav>
 
-      <Canvas camera={{ position: [0, 0, 0], fov: 60 }}>
-        <ScrollControls pages={9} damping={0.3}>
-          <SolarSystemScene />
-          <MainContent />
-        </ScrollControls>
-      </Canvas>
+      <Suspense fallback={<Loader />}>
+        <Canvas camera={{ position: [0, 0, 0], fov: 60 }} gl={{ antialias: true }}>
+          <color attach="background" args={['#000000']} />
+          <ScrollControls pages={9} damping={0.3}>
+            <SolarSystemScene />
+            <MainContent />
+          </ScrollControls>
+          <Preload all />
+        </Canvas>
+      </Suspense>
     </div>
   );
 }
